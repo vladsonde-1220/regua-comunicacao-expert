@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Régua de Comunicação — Expert Integrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #2a2a2a;
+    --accent: #00e676;
+    --accent-dim: rgba(0,230,118,0.15);
+    --accent-glow: rgba(0,230,118,0.3);
+    --text: #f0f0f0;
+    --text-muted: #888;
+    --text-dim: #555;
+    --danger: #ff5252;
+    --warning: #ffab40;
+    --exclusive: #ff6b6b;
+    --open: #00e676;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ::selection { background: var(--accent-dim); color: var(--accent); }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', 'Helvetica Neue', sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .mono { font-family: 'Space Mono', monospace; }
+
+  /* NAV DOTS */
+  .nav-dots {
+    position: fixed; right: 20px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 12px; z-index: 100;
+  }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 4px; border: none;
+    background: var(--text-dim); cursor: pointer; transition: all 0.3s; padding: 0;
+  }
+  .nav-dot.active { width: 28px; background: var(--accent); }
+
+  /* SECTIONS */
+  .section {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 60px 24px;
+  }
+  .section.auto-h { min-height: auto; padding: 80px 24px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px; max-width: 600px; width: 100%;
+  }
+  .card.wide { max-width: 680px; }
+
+  .tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+
+  /* HERO */
+  .hero-glow {
+    position: absolute; top: -200px; right: -200px; width: 600px; height: 600px;
+    border-radius: 50%; background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    filter: blur(80px); pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block; padding: 6px 16px; border-radius: 20px;
+    background: var(--accent-dim); color: var(--accent);
+    font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 6vw, 56px); font-weight: 700;
+    line-height: 1.1; margin-bottom: 24px; letter-spacing: -0.02em;
+  }
+  .hero h1 span { color: var(--accent); }
+
+  /* PROBLEM ITEMS */
+  .problem-item {
+    display: flex; gap: 12px; align-items: center;
+    padding: 12px 16px; background: rgba(255,82,82,0.06);
+    border-radius: 10px; border-left: 3px solid var(--danger);
+  }
+  .solution-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 16px; background: var(--accent-dim);
+    border-radius: 10px; border-left: 3px solid var(--accent);
+  }
+
+  /* TIMELINE */
+  .timeline-step { display: flex; gap: 16px; align-items: flex-start; }
+  .timeline-dot {
+    min-width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent-dim); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .field label {
+    display: block; font-size: 12px; font-weight: 700; color: var(--text-muted);
+    letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .field label .req { color: var(--accent); }
+
+  input, select, textarea {
+    width: 100%; padding: 12px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-size: 14px; font-family: inherit;
+    outline: none; transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+  textarea { resize: vertical; }
+  select { cursor: pointer; }
+
+  .btn {
+    padding: 14px 32px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    letter-spacing: 0.5px; font-family: inherit; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: var(--bg); }
+  .btn-primary:disabled { background: var(--text-dim); cursor: not-allowed; }
+  .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-full { width: 100%; }
+
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px var(--accent-glow); }
+    50% { box-shadow: 0 0 40px var(--accent-glow), 0 0 80px rgba(0,230,118,0.1); }
+  }
+  .glow { animation: glow 3s ease infinite; }
+
+  /* AULA CARD */
+  .aula-card {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--bg); border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .aula-date {
+    min-width: 48px; text-align: center; padding: 4px 0;
+    background: var(--accent-dim); border-radius: 6px;
+  }
+  .aula-date .day-name { font-size: 10px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+  .aula-date .day-num { font-size: 18px; font-weight: 700; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 10px; border-radius: 20px; font-size: 11px;
+    font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .badge-exclusiva { background: rgba(255,107,107,0.15); color: var(--exclusive); border: 1px solid rgba(255,107,107,0.3); }
+  .badge-aberta { background: rgba(0,230,118,0.15); color: var(--open); border: 1px solid rgba(0,230,118,0.3); }
+
+  .remove-btn {
+    background: none; border: none; color: var(--text-dim);
+    cursor: pointer; padding: 8px; font-size: 16px; border-radius: 4px;
+  }
+  .remove-btn:hover { color: var(--danger); }
+
+  /* PROMPT BOX */
+  .prompt-box {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 16px;
+  }
+  .prompt-box pre {
+    font-size: 12px; color: var(--text-muted); line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word; margin: 0;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .prompt-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .prompt-counter {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 20px;
+    background: var(--accent-dim); color: var(--accent);
+    font-size: 13px; font-weight: 700;
+  }
+
+  /* SUBMIT OVERLAY */
+  .overlay {
+    position: absolute; inset: 0; background: rgba(10,10,10,0.95);
+    border-radius: 16px; display: flex; align-items: center;
+    justify-content: center; flex-direction: column; gap: 12px; z-index: 10;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  .example-box {
+    margin-top: 24px; padding: 16px 20px; background: var(--bg);
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV DOTS -->
+<div class="nav-dots" id="navDots"></div>
+
+<!-- ===================== HERO ===================== -->
+<div class="section" id="sec-hero" style="position:relative;overflow:hidden">
+  <div class="hero-glow"></div>
+  <div class="hero" style="text-align:center;max-width:700px;position:relative;z-index:1">
+    <div class="hero-badge mono">Expert Integrado</div>
+    <h1>Régua de <span>Comunicação</span></h1>
+    <p style="font-size:18px;color:var(--text-muted);line-height:1.6;margin-bottom:40px;max-width:500px;margin-left:auto;margin-right:auto">
+      Comunicação personalizada para cada aula.<br>Mais engajamento, mais presença, mais resultado.
+    </p>
+    <button class="btn btn-primary glow" onclick="scrollToSection(4)">CADASTRAR AULA →</button>
+  </div>
+</div>
+
+<!-- ===================== O PROBLEMA ===================== -->
+<div class="section" id="sec-problema">
+  <div class="card">
+    <div class="tag mono" style="color:var(--danger)">O Problema</div>
+    <h2 style="font-size:28px;font-weight:700;margin-bottom:20px;line-height:1.2">
+      Mensagens genéricas matam o engajamento
+    </h2>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="problem-item">
+        <span style="font-size:20px">📋</span>
+        <span style="font-size:14px;color:var(--text-muted)">Mesmo texto para todas as aulas — sem contexto do tema</span>
+      </div>
+      <div class="problem-item">
+        <span style="font-size:20px">🔇</span>
+        <span style="font-size:14px;color:var(--text-muted)">Sem diferenciação entre aula exclusiva e aberta</span>
+      </div>
+      <div class="problem-item">
+        <span style="font-size:20px">⏰</span>
+        <span style="font-size:14px;color:var(--text-muted)">Sem antecedência suficiente para gerar expectativa</span>
+      </div>
+      <div class="problem-item">
+        <span style="font-size:20px">📉</span>
+        <span style="font-size:14px;color:var(--text-muted)">Resultado: baixa presença e zero curiosidade</span>
+      </div>
+    </div>
+    <div class="example-box">
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px" class="mono">Exemplo do problema ↓</div>
+      <div style="font-size:14px;color:var(--text-muted);line-height:1.6;font-style:italic">
+        "⏰ Lembrete rápido! Daqui a 15 minutos, às 16h: Mentoria para Equipe. Acesse aqui: [link]"
+      </div>
+      <div style="font-size:12px;color:var(--danger);margin-top:8px">
+        ↑ Mesmo texto. Toda semana. Para toda aula. Zero contexto.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== A SOLUÇÃO ===================== -->
+<div class="section" id="sec-solucao">
+  <div class="card">
+    <div class="tag mono" style="color:var(--accent)">A Solução</div>
+    <h2 style="font-size:28px;font-weight:700;margin-bottom:20px;line-height:1.2">
+      Comunicação sob medida para cada aula
+    </h2>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="solution-item">
+        <span style="font-size:20px;margin-top:2px">🎯</span>
+        <div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:2px">Tema em destaque</div>
+          <div style="font-size:13px;color:var(--text-muted)">Cada mensagem vende o conteúdo da aula, não só o horário</div>
+        </div>
+      </div>
+      <div class="solution-item">
+        <span style="font-size:20px;margin-top:2px">🔒</span>
+        <div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:2px">Selos de exclusividade</div>
+          <div style="font-size:13px;color:var(--text-muted)">Aluno sabe na hora se a aula é exclusiva dos mentorados ou aberta</div>
+        </div>
+      </div>
+      <div class="solution-item">
+        <span style="font-size:20px;margin-top:2px">📅</span>
+        <div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:2px">Régua de 4 disparos</div>
+          <div style="font-size:13px;color:var(--text-muted)">Aquecimento → Lembrete manhã → Ao vivo → Pós-aula</div>
+        </div>
+      </div>
+      <div class="solution-item">
+        <span style="font-size:20px;margin-top:2px">🤖</span>
+        <div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:2px">Gerado por IA</div>
+          <div style="font-size:13px;color:var(--text-muted)">Mensagens e flyers personalizados automaticamente pela skill</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== RÉGUA ===================== -->
+<div class="section" id="sec-regua">
+  <div class="card">
+    <div class="tag mono" style="color:var(--warning)">A Régua</div>
+    <h2 style="font-size:28px;font-weight:700;margin-bottom:28px;line-height:1.2">
+      4 disparos por aula
+    </h2>
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div class="timeline-step">
+        <div class="timeline-dot">🔥</div>
+        <div>
+          <div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">Disparo 1</div>
+          <div style="font-size:16px;font-weight:600;margin-bottom:4px">Aquecimento — Sexta anterior</div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.5">Gera curiosidade sobre o tema. Inclui flyer visual e selo aberta/exclusiva. Tom provocativo.</div>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-dot">⚡</div>
+        <div>
+          <div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">Disparo 2</div>
+          <div style="font-size:16px;font-weight:600;margin-bottom:4px">Lembrete — Manhã da aula (~9h)</div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.5">Reforça o tema com outro ângulo do benefício. Tom direto e energético.</div>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-dot">🔴</div>
+        <div>
+          <div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">Disparo 3</div>
+          <div style="font-size:16px;font-weight:600;margin-bottom:4px">Ao Vivo — 15 min antes</div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.5">Mensagem curta e funcional. Link direto para a sala do Zoom.</div>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-dot">💡</div>
+        <div>
+          <div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">Disparo 4</div>
+          <div style="font-size:16px;font-weight:600;margin-bottom:4px">Pós-Aula — Até 2h depois</div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.5">Gera FOMO em quem não foi. Spoiler de insight + link da gravação.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FORMULÁRIO ===================== -->
+<div class="section auto-h" id="sec-formulario">
+  <div class="card" style="max-width:560px;position:relative">
+    <div class="overlay" id="submitOverlay">
+      <div style="font-size:48px">✅</div>
+      <div style="font-size:18px;font-weight:600">Aula cadastrada!</div>
+    </div>
+
+    <div class="tag mono" style="color:var(--accent)">Cadastrar Aula</div>
+    <h2 style="font-size:24px;font-weight:700;margin-bottom:8px">Preencha os dados da sua aula</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:28px">
+      Esses dados alimentam a skill que gera as mensagens e flyers automaticamente.
+    </p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Data da aula <span class="req">*</span></label>
+        <input type="date" id="f-data">
+      </div>
+      <div class="field">
+        <label>Horário <span class="req">*</span></label>
+        <input type="time" id="f-horario" value="16:00">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label>Tema da aula <span class="req">*</span></label>
+      <input type="text" id="f-tema" placeholder="Ex: Como montar um funil de vendas B2B">
+    </div>
+
+    <div class="form-grid" style="margin-top:16px">
+      <div class="field">
+        <label>Quem ministra <span class="req">*</span></label>
+        <input type="text" id="f-ministrante" placeholder="Ex: Eric, Vanderson...">
+      </div>
+      <div class="field">
+        <label>Tipo</label>
+        <select id="f-tipo">
+          <option value="aberta">🔓 Aberta a todos</option>
+          <option value="exclusiva">🔒 Exclusiva mentorados</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label>Link do Zoom <span class="req">*</span></label>
+      <input type="url" id="f-zoom" placeholder="https://us02web.zoom.us/j/...">
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label>Descrição curta (opcional)</label>
+      <textarea id="f-desc" rows="2" placeholder="Uma frase sobre o que será abordado na aula..."></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-full" style="margin-top:8px" id="btnCadastrar" onclick="cadastrarAula()">
+      CADASTRAR AULA
+    </button>
+  </div>
+</div>
+
+<!-- ===================== RESUMO ===================== -->
+<div class="section auto-h" id="sec-resumo">
+  <div class="card wide">
+    <div class="tag mono" style="color:var(--accent)">Aulas Cadastradas</div>
+
+    <!-- EMPTY STATE -->
+    <div id="emptyState">
+      <h2 style="font-size:24px;font-weight:700;margin-bottom:8px">Calendário da semana</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:24px">
+        Nenhuma aula cadastrada ainda. Use o formulário acima.
+      </p>
+      <button class="btn btn-primary" onclick="scrollToSection(4)">CADASTRAR PRIMEIRA AULA →</button>
+    </div>
+
+    <!-- FILLED STATE -->
+    <div id="filledState" class="hidden">
+      <div class="prompt-header">
+        <div>
+          <h2 style="font-size:24px;font-weight:700;margin-bottom:4px">Calendário da semana</h2>
+          <p style="font-size:13px;color:var(--text-muted)">
+            O prompt abaixo inclui <strong>todas</strong> as aulas listadas.
+          </p>
+        </div>
+        <div class="prompt-counter" id="aulaCounter">📚 0 aulas</div>
+      </div>
+
+      <div id="aulasList" style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px"></div>
+
+      <div class="prompt-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:11px;color:var(--text-dim);font-weight:700;letter-spacing:0.5px" class="mono">
+            PROMPT COMPLETO — TODAS AS AULAS ↓
+          </div>
+          <div style="font-size:11px;color:var(--accent);font-weight:700" class="mono" id="promptAulaCount"></div>
+        </div>
+        <pre id="promptText"></pre>
+      </div>
+
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-primary" style="flex:1" id="btnCopy" onclick="copyPrompt()">
+          COPIAR PROMPT
+        </button>
+        <button class="btn btn-outline" onclick="scrollToSection(4)">+ AULA</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const STORAGE_KEY = 'regua-expert-aulas';
+let aulas = [];
+
+function loadAulas() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) aulas = JSON.parse(stored);
+  } catch(e) {}
+  renderResumo();
+}
+
+function saveAulas() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(aulas)); } catch(e) {}
+}
+
+// ==================== SECTIONS ====================
+const sectionIds = ['sec-hero','sec-problema','sec-solucao','sec-regua','sec-formulario','sec-resumo'];
+const sectionLabels = ['Início','O Problema','A Solução','Régua','Cadastrar Aula','Resumo'];
+let currentSection = 0;
+
+function scrollToSection(idx) {
+  document.getElementById(sectionIds[idx]).scrollIntoView({ behavior: 'smooth' });
+}
+
+// Nav dots
+function buildNavDots() {
+  const container = document.getElementById('navDots');
+  sectionIds.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.title = sectionLabels[i];
+    dot.onclick = () => scrollToSection(i);
+    container.appendChild(dot);
+  });
+}
+
+function updateNavDots(idx) {
+  const dots = document.querySelectorAll('.nav-dot');
+  dots.forEach((d, i) => d.className = 'nav-dot' + (i === idx ? ' active' : ''));
+}
+
+// Intersection observer
+function setupObserver() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = sectionIds.indexOf(entry.target.id);
+        if (idx !== -1) { currentSection = idx; updateNavDots(idx); }
+      }
+    });
+  }, { threshold: 0.4 });
+  sectionIds.forEach(id => observer.observe(document.getElementById(id)));
+}
+
+// ==================== FORM ====================
+function cadastrarAula() {
+  const data = document.getElementById('f-data').value;
+  const horario = document.getElementById('f-horario').value;
+  const tema = document.getElementById('f-tema').value.trim();
+  const ministrante = document.getElementById('f-ministrante').value.trim();
+  const tipo = document.getElementById('f-tipo').value;
+  const link_zoom = document.getElementById('f-zoom').value.trim();
+  const descricao = document.getElementById('f-desc').value.trim();
+
+  if (!data || !tema || !ministrante || !link_zoom) {
+    alert('Preencha todos os campos obrigatórios (*)');
+    return;
+  }
+
+  aulas.push({ id: Date.now().toString(), data, horario, tema, ministrante, tipo, link_zoom, descricao });
+  saveAulas();
+  renderResumo();
+
+  // Reset form
+  document.getElementById('f-data').value = '';
+  document.getElementById('f-horario').value = '16:00';
+  document.getElementById('f-tema').value = '';
+  document.getElementById('f-ministrante').value = '';
+  document.getElementById('f-tipo').value = 'aberta';
+  document.getElementById('f-zoom').value = '';
+  document.getElementById('f-desc').value = '';
+
+  // Show overlay
+  const overlay = document.getElementById('submitOverlay');
+  overlay.classList.add('show');
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    scrollToSection(5);
+  }, 1500);
+}
+
+function removeAula(id) {
+  aulas = aulas.filter(a => a.id !== id);
+  saveAulas();
+  renderResumo();
+}
+
+// ==================== RENDER ====================
+const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DIAS_FULL = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+
+function renderResumo() {
+  const empty = document.getElementById('emptyState');
+  const filled = document.getElementById('filledState');
+
+  if (aulas.length === 0) {
+    empty.classList.remove('hidden');
+    filled.classList.add('hidden');
+    return;
+  }
+
+  empty.classList.add('hidden');
+  filled.classList.remove('hidden');
+
+  // Counter
+  document.getElementById('aulaCounter').innerHTML = `📚 ${aulas.length} aula${aulas.length > 1 ? 's' : ''}`;
+  document.getElementById('promptAulaCount').textContent = `${aulas.length} aula${aulas.length > 1 ? 's' : ''} incluída${aulas.length > 1 ? 's' : ''}`;
+
+  // Aulas list
+  const list = document.getElementById('aulasList');
+  list.innerHTML = '';
+  aulas.forEach(a => {
+    const d = new Date(a.data + 'T00:00:00');
+    const isExcl = a.tipo === 'exclusiva';
+    list.innerHTML += `
+      <div class="aula-card">
+        <div style="display:flex;align-items:center;gap:12px;flex:1">
+          <div class="aula-date">
+            <div class="day-name">${DIAS[d.getDay()]}</div>
+            <div class="day-num">${d.getDate()}</div>
+          </div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;margin-bottom:4px">${a.tema}</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span style="font-size:12px;color:var(--text-muted)">${a.horario} · ${a.ministrante}</span>
+              <span class="badge ${isExcl ? 'badge-exclusiva' : 'badge-aberta'}">
+                ${isExcl ? '🔒 Exclusiva' : '🔓 Aberta'}
+              </span>
+            </div>
+          </div>
+        </div>
+        <button class="remove-btn" onclick="removeAula('${a.id}')" title="Remover">✕</button>
+      </div>
+    `;
+  });
+
+  // Prompt
+  const lines = aulas.map(a => {
+    const d = new Date(a.data + 'T00:00:00');
+    const dia = DIAS_FULL[d.getDay()];
+    const dataF = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+    let line = `- ${dia} ${dataF} às ${a.horario} — "${a.tema}" com ${a.ministrante} — ${a.tipo === 'exclusiva' ? 'Exclusiva mentorados' : 'Aberta a todos'} — zoom: ${a.link_zoom}`;
+    if (a.descricao) line += ` — ${a.descricao}`;
+    return line;
+  }).join('\n');
+
+  document.getElementById('promptText').textContent =
+    `Gera as mensagens da régua de comunicação para estas aulas:\n\n${lines}`;
+}
+
+function copyPrompt() {
+  const text = document.getElementById('promptText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('btnCopy');
+    btn.textContent = '✓ COPIADO!';
+    btn.style.background = 'rgba(0,230,118,0.2)';
+    btn.style.color = 'var(--accent)';
+    btn.style.border = '1px solid var(--accent)';
+    setTimeout(() => {
+      btn.textContent = 'COPIAR PROMPT';
+      btn.style.background = 'var(--accent)';
+      btn.style.color = 'var(--bg)';
+      btn.style.border = 'none';
+    }, 2000);
+  });
+}
+
+// ==================== INIT ====================
+buildNavDots();
+setupObserver();
+loadAulas();
+</script>
+</body>
+</html>
